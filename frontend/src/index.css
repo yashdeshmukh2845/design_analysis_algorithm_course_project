@@ -54,6 +54,41 @@ body {
   z-index: 1;
 }
 
+@keyframes targetPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.8);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(6, 182, 212, 0);
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0);
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.active-target-pulse {
+  animation: targetPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes riderPulse {
+  0% {
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(245, 158, 11, 1));
+  }
+  100% {
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+  }
+}
+
+.rider-marker-glow {
+  animation: riderPulse 2s infinite ease-in-out;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
