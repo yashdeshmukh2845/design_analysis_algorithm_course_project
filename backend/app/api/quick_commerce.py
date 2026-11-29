@@ -66,7 +66,7 @@ class CustomerOrder(BaseModel):
 
 
 class DispatchRequest(BaseModel):
-    algorithm: str = "Branch & Bound"  # 'Branch & Bound', 'Held-Karp Bitmask DP', 'Nearest Neighbor + 2-opt', 'Greedy'
+    algorithm: str = "Multi-Objective NN + 2-Opt"  # 'Multi-Objective NN + 2-Opt', 'Branch & Bound', 'Held-Karp Bitmask DP', 'Greedy'
     active_riders_count: int = 3
     rain_surge: bool = False
     rush_hour: bool = False
@@ -466,9 +466,9 @@ def dispatch_fleet(req: DispatchRequest):
     elif algo_choice == "Greedy":
         solver = GreedyNearestNeighborTSP()
         algo_complexity = "O(N²) Greedy"
-    else:  # 'Nearest Neighbor + 2-opt'
+    else:  # 'Multi-Objective NN + 2-Opt' / 'Nearest Neighbor + 2-opt'
         solver = TwoOptTSP()
-        algo_complexity = "O(N²) Heuristic with 2-Opt Edge Swaps"
+        algo_complexity = "O(N² + K·N²) Multi-Objective 2-Opt Heuristic"
 
     for rider in sorted_riders:
         assigned_list = rider_assigned_orders[rider.id]

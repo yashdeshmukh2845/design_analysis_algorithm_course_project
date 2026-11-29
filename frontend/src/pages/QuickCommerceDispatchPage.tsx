@@ -28,7 +28,7 @@ export const QuickCommerceDispatchPage: React.FC = () => {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [dispatchResult, setDispatchResult] = useState<QuickCommerceDispatchResult | null>(null);
 
-  const [selectedAlgo, setSelectedAlgo] = useState<string>('Branch & Bound');
+  const [selectedAlgo, setSelectedAlgo] = useState<string>('Multi-Objective NN + 2-Opt');
   const [activeRidersCount, setActiveRidersCount] = useState<number>(3);
   const [rainSurge, setRainSurge] = useState<boolean>(false);
   const [rushHour, setRushHour] = useState<boolean>(false);
@@ -234,12 +234,9 @@ export const QuickCommerceDispatchPage: React.FC = () => {
               setSelectedAlgo(newAlgo);
               handleDispatch(newAlgo);
             }}
-            className="bg-slate-800 text-cyan-400 font-bold border border-slate-700 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+            className="bg-slate-800 text-cyan-400 font-bold border border-cyan-500/40 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-cyan-500 focus:outline-none"
           >
-            <option value="Branch & Bound">Branch & Bound (Lower-Bound Pruning)</option>
-            <option value="Held-Karp Bitmask DP">Held-Karp Bitmask DP (Optimal O(N² 2ᴺ))</option>
-            <option value="Nearest Neighbor + 2-opt">Nearest Neighbor + 2-Opt (Fast Local Search)</option>
-            <option value="Greedy">Greedy Nearest Neighbor (O(N²))</option>
+            <option value="Multi-Objective NN + 2-Opt">Multi-Objective NN + 2-Opt</option>
           </select>
         </div>
 
