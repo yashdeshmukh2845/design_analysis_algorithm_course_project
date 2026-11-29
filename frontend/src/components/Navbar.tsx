@@ -2,9 +2,6 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Bike,
-  Cpu,
-  Activity,
-  GraduationCap,
   Zap,
   Scale,
 } from 'lucide-react';
@@ -13,11 +10,8 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
-    { path: '/', label: '🛵 Blinkit Fleet Dispatch', icon: Bike },
     { path: '/compare', label: '⚔️ Model Comparison', icon: Scale },
-    { path: '/lab', label: '🔬 DAA Algorithm Lab', icon: Cpu },
-    { path: '/benchmark', label: '📊 Benchmark Suite', icon: Activity },
-    { path: '/viva', label: '🎓 Viva Defense & Guide', icon: GraduationCap },
+    { path: '/', label: '🛵 Blinkit Fleet Dispatch', icon: Bike },
   ];
 
   return (
