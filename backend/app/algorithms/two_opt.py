@@ -2,6 +2,7 @@ import time
 from typing import List, Optional
 from app.algorithms.base import BaseTSPAlgorithm, RouteResult, TraceEvent
 from app.algorithms.greedy import GreedyNearestNeighborTSP
+from app.algorithms.cpp_bridge import solve_with_cpp
 
 class TwoOptTSP(BaseTSPAlgorithm):
     name = "Nearest Neighbor + 2-opt"
@@ -26,6 +27,18 @@ class TwoOptTSP(BaseTSPAlgorithm):
         n = len(cost_matrix)
         dist_mat = distance_matrix if distance_matrix is not None else cost_matrix
         time_mat = time_matrix if time_matrix is not None else cost_matrix
+
+        # Execute high-performance native C++ DAA engine when available
+        if not generate_trace:
+            cpp_res = solve_with_cpp(
+                self.name,
+                cost_matrix,
+                dist_mat,
+                time_mat,
+                return_to_depot
+            )
+            if cpp_res is not None:
+                return cpp_res
 
         # Initial route via Nearest Neighbor
         greedy_solver = GreedyNearestNeighborTSP()
