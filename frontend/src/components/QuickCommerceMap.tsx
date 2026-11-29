@@ -6,7 +6,7 @@ import type {
   CustomerOrder,
   RiderDispatchPlan,
 } from '../types';
-import { Play, Pause, RotateCcw, Clock, Truck, CheckCircle2, Zap } from 'lucide-react';
+import { Play, Pause, RotateCcw, Clock, Truck, CheckCircle2 } from 'lucide-react';
 
 interface QuickCommerceMapProps {
   darkStores: DarkStore[];
@@ -49,32 +49,51 @@ const calculateHeading = (p1: [number, number], p2: [number, number]): number =>
 };
 
 // ============================================================
-// Custom High-Fidelity Leaflet DivIcons
+// Minimalist, Elegant Leaflet Markers (Clean & Professional)
 // ============================================================
 
 const createHubIcon = (store: DarkStore) => L.divIcon({
   className: 'custom-hub-icon',
   html: `<div style="
-    background: linear-gradient(135deg, #0F172A, #1E293B);
-    color: #F8FAFC;
-    padding: 5px 9px;
-    border-radius: 12px;
-    border: 2px solid #F59E0B;
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.7);
-    font-size: 11px;
-    font-weight: 800;
-    font-family: sans-serif;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    transform: translate(-50%, -50%);
+    pointer-events: auto;
   ">
-    <span style="background: #F59E0B; color: #000; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;">🏬</span>
-    <span>${store.code}</span>
+    <div style="
+      background: #090D16;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid #F59E0B;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 10px rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    ">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div style="
+      margin-top: 2px;
+      background: rgba(9, 13, 22, 0.9);
+      color: #FBBF24;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+      line-height: 1.2;
+    ">
+      ${store.code}
+    </div>
   </div>`,
-  iconSize: [120, 34],
-  iconAnchor: [60, 17],
+  iconSize: [60, 44],
+  iconAnchor: [30, 14],
 });
 
 const createCustomerIcon = (
@@ -85,51 +104,78 @@ const createCustomerIcon = (
   const isVip = order.priority === 'VIP_10_MIN';
   const isActive = !!activeTargetInfo;
 
-  let borderColor = isVip ? '#EF4444' : '#3B82F6';
-  let badgeText = isVip ? '⚡ 10m SLA' : '📦 20m';
-  let badgeBg = isVip ? '#EF4444' : '#3B82F6';
-  let badgeColor = '#FFFFFF';
-  let pulseClass = '';
+  let ringColor = isVip ? '#EF4444' : '#3B82F6';
+  let badgeText = isVip ? '10m' : '20m';
+  let badgeBg = isVip ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)';
+  let textColor = isVip ? '#FCA5A5' : '#93C5FD';
+  let iconContent = isVip ? '⚡' : '📦';
 
   if (isDelivered) {
-    borderColor = '#10B981';
-    badgeText = '✓ DELIVERED';
-    badgeBg = '#10B981';
-    badgeColor = '#FFFFFF';
+    ringColor = '#10B981';
+    badgeText = 'Done';
+    badgeBg = 'rgba(16, 185, 129, 0.2)';
+    textColor = '#6EE7B7';
+    iconContent = '✓';
   } else if (isActive) {
-    borderColor = activeTargetInfo.color || '#06B6D4';
-    badgeText = `⚡ ARRIVING (${activeTargetInfo.avatar})`;
-    badgeBg = activeTargetInfo.color || '#06B6D4';
-    badgeColor = '#000000';
-    pulseClass = 'active-target-pulse';
+    ringColor = activeTargetInfo.color || '#06B6D4';
+    badgeText = 'Arriving';
+    badgeBg = 'rgba(6, 182, 212, 0.25)';
+    textColor = '#67E8F9';
+    iconContent = activeTargetInfo.avatar || '🛵';
   }
+
+  const firstName = order.customer_name.split(' ')[0];
 
   return L.divIcon({
     className: 'custom-customer-icon',
-    html: `<div class="${pulseClass}" style="
-      background: #0F172A;
-      color: #FFFFFF;
-      padding: 3px 7px;
-      border-radius: 10px;
-      border: 1.5px solid ${borderColor};
-      box-shadow: 0 0 14px ${borderColor}99;
-      font-size: 10px;
-      font-family: sans-serif;
+    html: `<div style="
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      white-space: nowrap;
-      transform: translate(-50%, -50%);
-      transition: all 0.25s ease;
+      cursor: pointer;
     ">
-      <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="background: ${badgeBg}; color: ${badgeColor}; padding: 1px 5px; border-radius: 4px; font-weight: 800; font-size: 9px;">${badgeText}</span>
+      <!-- Minimalist Circular Pin -->
+      <div style="
+        background: #090D16;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1.5px solid ${ringColor};
+        box-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 8px ${ringColor}66;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: ${ringColor};
+        font-weight: 800;
+        ${isActive ? 'animation: targetPulse 1.5s infinite;' : ''}
+      ">
+        ${iconContent}
       </div>
-      <span style="font-weight: 600; font-size: 9px; color: #CBD5E1; max-width: 95px; overflow: hidden; text-overflow: ellipsis;">${order.customer_name}</span>
+
+      <!-- Compact Subtitle Tag -->
+      <div style="
+        margin-top: 2px;
+        background: rgba(9, 13, 22, 0.88);
+        color: #E2E8F0;
+        font-size: 9px;
+        font-weight: 600;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        padding: 1px 4px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        line-height: 1.2;
+      ">
+        <span>${firstName}</span>
+        <span style="color: ${textColor}; background: ${badgeBg}; padding: 0px 3px; border-radius: 2px; font-weight: 700; font-size: 8px;">${badgeText}</span>
+      </div>
     </div>`,
-    iconSize: [110, 34],
-    iconAnchor: [55, 17],
+    iconSize: [60, 42],
+    iconAnchor: [30, 11],
   });
 };
 
@@ -139,51 +185,50 @@ const createRiderScooterIcon = (rider: RiderDispatchPlan, headingDeg: number = 0
     html: `
       <div style="
         position: relative;
-        width: 44px;
-        height: 44px;
+        width: 32px;
+        height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
       ">
-        <!-- Directional Pointer Arrow pointing in vehicle heading -->
+        <!-- Directional Pointer Navigation Cursor -->
         <div style="
           position: absolute;
-          width: 44px;
-          height: 44px;
+          width: 32px;
+          height: 32px;
           display: flex;
           align-items: center;
           justify-content: center;
           transform: rotate(${headingDeg}deg);
-          transition: transform 0.12s linear;
+          transition: transform 0.1s linear;
         ">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="${rider.color}" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 10px ${rider.color});">
-            <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="${rider.color}" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));">
+            <polygon points="12 3 19 21 12 17 5 21 12 3"></polygon>
           </svg>
         </div>
-        <!-- Center Rider Avatar Badge -->
+        <!-- Center Rider Mini Dot -->
         <div style="
           position: relative;
           z-index: 2;
-          background: #0B0F19;
+          background: #090D16;
           color: #FFFFFF;
-          width: 24px;
-          height: 24px;
+          width: 14px;
+          height: 14px;
           border-radius: 50%;
-          border: 2px solid ${rider.color};
-          box-shadow: 0 0 12px ${rider.color};
+          border: 1.5px solid ${rider.color};
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 10px;
+          font-size: 7px;
           font-weight: 800;
-          font-family: monospace;
+          font-family: ui-monospace, monospace;
         ">
-          ${rider.avatar || '⚡'}
+          ${rider.avatar || '•'}
         </div>
       </div>
     `,
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
   });
 };
 
@@ -206,7 +251,7 @@ function MapAutoBounds({ bounds }: { bounds: L.LatLngBoundsExpression | null }) 
   const map = useMap();
   useEffect(() => {
     if (bounds) {
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
     }
   }, [bounds, map]);
   return null;
@@ -240,7 +285,6 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
   speedMultiplier: externalSpeed,
   setSpeedMultiplier: externalSetSpeed,
 }) => {
-  // Internal animation state to ensure buttery 60fps without choking parent component
   const [internalProgress, setInternalProgress] = useState<number>(0);
   const [internalIsPlaying, setInternalIsPlaying] = useState<boolean>(true);
   const [internalSpeed, setInternalSpeed] = useState<number>(1);
@@ -248,7 +292,6 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
   const animFrameRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
 
-  // Sync external controls when parent triggers reset or play
   useEffect(() => {
     if (externalProgress !== undefined) {
       setInternalProgress(externalProgress);
@@ -301,7 +344,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
     return pts;
   }, [darkStores, orders]);
 
-  // Compute route distance & cumulative distances for each dispatched rider
+  // Compute cumulative physical road distances across all real road coordinates
   const riderRouteStats = useMemo(() => {
     return dispatches.map(d => {
       const waypoints = d.route_latlngs || [];
@@ -319,18 +362,18 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
     });
   }, [dispatches]);
 
-  // Fleet total route distance
+  // Total fleet distance
   const totalFleetDist = useMemo(() => {
     return riderRouteStats.reduce((acc, curr) => acc + curr.totalDist, 0);
   }, [riderRouteStats]);
 
-  // Max estimated trip duration in minutes across all riders
+  // Max estimated trip duration in minutes
   const maxEstimatedMinutes = useMemo(() => {
     if (dispatches.length === 0) return 10;
     return Math.max(...dispatches.map(d => d.estimated_trip_min || 10));
   }, [dispatches]);
 
-  // Reset & Auto-play whenever new dispatches arrive
+  // Auto-play on dispatch update
   useEffect(() => {
     if (dispatches.length > 0) {
       updateProgress(0);
@@ -339,7 +382,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
     }
   }, [dispatches]);
 
-  // Smooth continuous requestAnimationFrame loop (15 seconds base per trip at 1x)
+  // Smooth continuous requestAnimationFrame loop (covers route in 16s at 1x)
   useEffect(() => {
     if (!isPlaying || dispatches.length === 0) {
       lastTimeRef.current = null;
@@ -348,8 +391,8 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
 
     const tick = (now: number) => {
       if (lastTimeRef.current !== null) {
-        const dt = (now - lastTimeRef.current) / 1000; // seconds
-        const increment = (dt / 15.0) * speed;
+        const dt = (now - lastTimeRef.current) / 1000;
+        const increment = (dt / 16.0) * speed;
         updateProgress(prev => {
           const next = prev + increment;
           if (next >= 1.0) {
@@ -369,7 +412,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
     };
   }, [isPlaying, dispatches, speed, updateIsPlaying, updateProgress]);
 
-  // Compute live interpolated position, heading, traversed trail, and stop states for every rider
+  // Compute live interpolated position along real road curves, headings, and stop deliveries
   const { riderStates, completedOrderIds, activeTargetOrders } = useMemo(() => {
     const states: {
       rider: RiderDispatchPlan;
@@ -391,7 +434,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
       const { totalDist, cumulativeDists, waypoints } = stats;
       const targetDist = Math.max(0, Math.min(totalDist, progress * totalDist));
 
-      // Find segment index where cumulativeDists[i] <= targetDist <= cumulativeDists[i+1]
+      // Find segment index along actual road coordinates
       let segIdx = 0;
       for (let i = 0; i < cumulativeDists.length - 1; i++) {
         if (targetDist >= cumulativeDists[i]) {
@@ -419,44 +462,50 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
         heading = calculateHeading(p1, p2);
       }
 
-      // Build Traversed Path (p0 -> ... -> pSegIdx -> currentPos)
+      // Build Traversed Road Trail (solid line)
       const traversed: [number, number][] = [];
       for (let i = 0; i <= segIdx && i < waypoints.length; i++) {
         traversed.push(waypoints[i]);
       }
       traversed.push(currentPos);
 
-      // Build Remaining Path (currentPos -> pSegIdx+1 -> ... -> pEnd)
+      // Build Remaining Road Trail (dashed line)
       const remaining: [number, number][] = [currentPos];
       for (let i = segIdx + 1; i < waypoints.length; i++) {
         remaining.push(waypoints[i]);
       }
 
-      // Determine customer order status:
-      // In waypoints: index 0 is Hub, indices 1..N are orders, index N+1 is Hub
       const ordersList = d.orders || [];
+      const stopIndices = d.stop_waypoint_indices && d.stop_waypoint_indices.length === ordersList.length + 2
+        ? d.stop_waypoint_indices
+        : ordersList.map((_, i) => Math.floor(((i + 1) / (ordersList.length + 1)) * (waypoints.length - 1)));
 
-      // Completed orders: any order whose drop index has been physically reached
+      // Completed orders check along real road path
       ordersList.forEach((ord, ordIdx) => {
-        const orderWaypointIdx = ordIdx + 1;
-        if (segIdx >= orderWaypointIdx || progress >= 1.0) {
+        const arrivalIdx = stopIndices[ordIdx + 1] ?? (ordIdx + 1);
+        if (segIdx >= arrivalIdx || progress >= 1.0) {
           completed.add(ord.order_id);
         }
       });
 
-      // Active Target: the destination order the rider is currently traveling toward
+      // Active target order
       let currentStopName = d.hub_name;
-      if (segIdx < ordersList.length) {
-        const targetOrder = ordersList[segIdx];
-        if (targetOrder) {
+      let foundTarget = false;
+      for (let ordIdx = 0; ordIdx < ordersList.length; ordIdx++) {
+        const arrivalIdx = stopIndices[ordIdx + 1] ?? (ordIdx + 1);
+        if (segIdx < arrivalIdx && progress < 1.0) {
+          const targetOrder = ordersList[ordIdx];
           currentStopName = targetOrder.customer_name;
           activeTargets.set(targetOrder.order_id, {
             riderName: d.rider_name,
             avatar: d.avatar,
             color: d.color,
           });
+          foundTarget = true;
+          break;
         }
-      } else {
+      }
+      if (!foundTarget) {
         currentStopName = `Returning to ${d.hub_name}`;
       }
 
@@ -490,7 +539,6 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
     }
   };
 
-  // Stats calculation
   const totalCompletedOrders = completedOrderIds.size;
   const currentElapsedMinutes = (progress * maxEstimatedMinutes).toFixed(1);
   const currentTraveledKm = (progress * totalFleetDist).toFixed(1);
@@ -501,9 +549,8 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
       style={{ width: '100%', height: '620px', minHeight: '620px', position: 'relative' }}
     >
       {/* Top HUD Controls Overlay Bar */}
-      <div className="absolute top-4 left-4 right-4 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-800 p-3 sm:p-3.5 rounded-2xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
-        {/* Playback Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3">
+      <div className="absolute top-4 left-4 right-4 z-[1000] bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => {
               if (!isPlaying && progress >= 1.0) {
@@ -511,14 +558,14 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
               }
               updateIsPlaying(!isPlaying);
             }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md ${
               isPlaying
                 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
-                : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-emerald-500/20'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
             }`}
           >
-            {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-            <span>{isPlaying ? 'PAUSE RIDE' : progress >= 1.0 ? 'REPLAY FLEET' : 'START SIMULATION'}</span>
+            {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+            <span>{isPlaying ? 'PAUSE' : progress >= 1.0 ? 'REPLAY' : 'PLAY'}</span>
           </button>
 
           <button
@@ -526,17 +573,16 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
             title="Reset Simulation"
             className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5" />
           </button>
 
           {/* Speed Multipliers */}
-          <div className="flex items-center bg-slate-950/80 rounded-xl p-1 border border-slate-800">
-            <Zap className="w-3.5 h-3.5 text-slate-500 ml-1 hidden sm:inline" />
+          <div className="flex items-center bg-slate-950/80 rounded-xl p-0.5 border border-slate-800">
             {[0.5, 1, 2, 4].map(s => (
               <button
                 key={s}
                 onClick={() => updateSpeed(s)}
-                className={`px-2 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
                   speed === s
                     ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-400 hover:text-slate-200'
@@ -549,19 +595,19 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
         </div>
 
         {/* Real-time Fleet Telemetry Stats */}
-        <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono">
           <div className="flex items-center gap-1.5 text-slate-300">
-            <Clock className="w-4 h-4 text-cyan-400" />
+            <Clock className="w-3.5 h-3.5 text-cyan-400" />
             <span>Time: <strong className="text-white">{currentElapsedMinutes} / {maxEstimatedMinutes.toFixed(1)}m</strong></span>
           </div>
 
           <div className="flex items-center gap-1.5 text-slate-300">
-            <Truck className="w-4 h-4 text-amber-400" />
-            <span>Fleet: <strong className="text-amber-300">{currentTraveledKm} / {totalFleetDist.toFixed(1)} km</strong></span>
+            <Truck className="w-3.5 h-3.5 text-amber-400" />
+            <span>Road: <strong className="text-amber-300">{currentTraveledKm} / {totalFleetDist.toFixed(1)} km</strong></span>
           </div>
 
           <div className="flex items-center gap-1.5 text-slate-300">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
             <span>Delivered: <strong className="text-emerald-400">{totalCompletedOrders} / {orders.length}</strong></span>
           </div>
         </div>
@@ -575,31 +621,31 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
             step="0.002"
             value={progress}
             onChange={(e) => handleSeek(parseFloat(e.target.value))}
-            className="w-full h-2.5 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-cyan-400 border border-slate-800"
+            className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-cyan-400 border border-slate-800"
           />
-          <span className="text-[11px] font-mono text-cyan-400 min-w-[40px] text-right font-bold">
+          <span className="text-[11px] font-mono text-cyan-400 min-w-[36px] text-right font-bold">
             {Math.round(progress * 100)}%
           </span>
         </div>
       </div>
 
       {/* Bottom Map Legend Badge */}
-      <div className="absolute bottom-4 right-4 z-[1000] bg-slate-900/90 backdrop-blur-md border border-slate-800 p-2.5 rounded-xl shadow-lg text-[11px] text-slate-300 flex items-center gap-4 hidden md:flex">
+      <div className="absolute bottom-4 right-4 z-[1000] bg-slate-900/85 backdrop-blur-md border border-slate-800 px-3 py-2 rounded-xl shadow-lg text-[10px] text-slate-300 flex items-center gap-3.5 hidden md:flex">
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-amber-400 border border-white"></span>
-          <span>Dark Store (Hub)</span>
+          <span className="w-2.5 h-2.5 rounded bg-amber-400 border border-black"></span>
+          <span>Dark Store</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-red-500 border border-white"></span>
-          <span>⚡ VIP 10-Min SLA</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-red-500 border border-black"></span>
+          <span>10m SLA</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-cyan-400 border border-white active-target-pulse"></span>
-          <span>⚡ Active Target</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 border border-black active-target-pulse"></span>
+          <span>En Route</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-emerald-400 border border-white"></span>
-          <span>Delivered ✓</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black"></span>
+          <span>Delivered</span>
         </div>
       </div>
 
@@ -619,30 +665,30 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
         <MapAutoBounds bounds={mapBounds} />
         <MapClickHandler onMapClick={onMapClick} />
 
-        {/* Dynamic Traversed (Solid Glowing) & Remaining (Dashed) Paths per Rider */}
+        {/* Dynamic Traversed (Solid Road Path) & Remaining (Dashed Road Path) per Rider */}
         {riderStates.map((rs, idx) => (
           <React.Fragment key={`rider-trail-${idx}`}>
-            {/* Traversed Path: Solid Glowing Trail Behind Rider */}
+            {/* Traversed Path: Solid Glowing Trail Along Pune Streets */}
             {rs.traversedCoords.length > 1 && (
               <Polyline
                 positions={rs.traversedCoords}
                 pathOptions={{
                   color: rs.rider.color,
-                  weight: 5,
+                  weight: 4.5,
                   opacity: 0.95,
                 }}
               />
             )}
 
-            {/* Remaining Path: Dashed Upcoming Route */}
+            {/* Remaining Path: Dashed Upcoming Street Route */}
             {rs.remainingCoords.length > 1 && (
               <Polyline
                 positions={rs.remainingCoords}
                 pathOptions={{
                   color: rs.rider.color,
-                  weight: 3,
-                  opacity: 0.4,
-                  dashArray: '6, 8',
+                  weight: 2.5,
+                  opacity: 0.45,
+                  dashArray: '5, 8',
                 }}
               />
             )}
@@ -657,18 +703,20 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
             icon={createHubIcon(ds)}
           >
             <Popup>
-              <div className="p-2 text-slate-900 font-sans min-w-[200px]">
+              <div className="p-2 text-slate-900 font-sans min-w-[190px]">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xl">🏬</span>
+                  <div className="w-6 h-6 rounded bg-amber-500 flex items-center justify-center text-xs font-bold text-slate-950">
+                    🏬
+                  </div>
                   <div>
                     <h4 className="font-extrabold text-xs text-slate-950">{ds.name}</h4>
-                    <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1 rounded">
                       {ds.code}
                     </span>
                   </div>
                 </div>
                 <div className="text-[11px] text-slate-600 space-y-1 mt-2 border-t pt-2">
-                  <p>📦 Inventory: <b>{ds.inventory_items} items in stock</b></p>
+                  <p>📦 Inventory: <b>{ds.inventory_items} items</b></p>
                   <p>⏱️ Avg Packing Time: <b>{ds.avg_packing_time_min} mins</b></p>
                   <p>🎯 Delivery Radius: <b>{ds.service_radius_km} km</b></p>
                 </div>
@@ -677,7 +725,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
           </Marker>
         ))}
 
-        {/* Customer Orders with Dynamic States: Delivered, Active Target, or Pending SLA */}
+        {/* Customer Orders with Elegant Minimalist Markers */}
         {orders.map(order => {
           const isDelivered = completedOrderIds.has(order.id);
           const activeTargetInfo = activeTargetOrders.get(order.id);
@@ -689,10 +737,10 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
               icon={createCustomerIcon(order, isDelivered, activeTargetInfo)}
             >
               <Popup>
-                <div className="p-2 text-slate-900 font-sans min-w-[210px]">
+                <div className="p-2 text-slate-900 font-sans min-w-[200px]">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <h4 className="font-bold text-xs text-slate-950">{order.customer_name}</h4>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                       isDelivered
                         ? 'bg-emerald-100 text-emerald-800'
                         : activeTargetInfo
@@ -727,7 +775,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
                   </div>
 
                   {order.estimated_arrival_min && (
-                    <div className={`mt-2 p-1.5 rounded text-[11px] font-semibold text-center ${
+                    <div className={`mt-2 p-1.5 rounded text-[10px] font-semibold text-center ${
                       order.is_on_time ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                     }`}>
                       {order.is_on_time ? '✓ On-Time Arrival' : '⚠️ Late Delivery Risk'}: {order.estimated_arrival_min} mins
@@ -739,7 +787,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
           );
         })}
 
-        {/* Animated Rider Vehicles with Heading Pointer & Avatar */}
+        {/* Animated Rider Navigation Pucks Along Real Pune Roads */}
         {riderStates.map((rs, idx) => (
           <Marker
             key={`rider-marker-${idx}`}
@@ -747,10 +795,10 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
             icon={createRiderScooterIcon(rs.rider, rs.heading)}
           >
             <Popup>
-              <div className="p-2 text-slate-900 font-sans min-w-[210px]">
+              <div className="p-2 text-slate-900 font-sans min-w-[200px]">
                 <div className="flex items-center gap-2 mb-1">
                   <span
-                    className="w-8 h-8 rounded-full text-white font-bold flex items-center justify-center text-xs shadow-md"
+                    className="w-7 h-7 rounded-full text-white font-bold flex items-center justify-center text-xs shadow-md"
                     style={{ background: rs.rider.color }}
                   >
                     {rs.rider.avatar}
@@ -767,7 +815,7 @@ export const QuickCommerceMap: React.FC<QuickCommerceMapProps> = ({
                   <p>🛵 Vehicle: <b>{rs.rider.vehicle_model}</b></p>
                   <p>🎒 Bag Load: <b>{rs.rider.total_load_kg} / {rs.rider.bag_max_weight_kg} kg</b> ({rs.rider.bag_utilization_percent}%)</p>
                   <p>📦 Orders: <b>{rs.rider.orders_count} stops</b></p>
-                  <p>🛣️ Traveled: <b>{rs.distCoveredKm.toFixed(2)} / {rs.rider.route_distance_km} km</b></p>
+                  <p>🛣️ Road Traveled: <b>{rs.distCoveredKm.toFixed(2)} / {rs.rider.route_distance_km} km</b></p>
                   <p>⏱️ Est. Trip Time: <b>{rs.rider.estimated_trip_min} mins</b></p>
                 </div>
               </div>

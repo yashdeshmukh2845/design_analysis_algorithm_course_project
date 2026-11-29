@@ -12,6 +12,7 @@ from app.algorithms.two_opt import TwoOptTSP
 from app.algorithms.greedy import GreedyNearestNeighborTSP
 from app.algorithms.brute_force import BruteForceTSP
 from app.services.distance_matrix import haversine_distance_km
+from app.services.road_router import get_multi_stop_road_route
 
 router = APIRouter(prefix="/api/quick-commerce", tags=["Quick Commerce Dispatch"])
 
@@ -568,9 +569,12 @@ def dispatch_fleet(req: DispatchRequest):
         # Return to hub
         ordered_latlngs.append([hub.latitude, hub.longitude])
 
+        # Query real physical road driving geometry from OSRM
+        road_coords, real_road_dist_km, stop_indices = get_multi_stop_road_route(ordered_latlngs)
+
         total_load = sum(o.weight_kg for o in assigned_list)
         bag_percent = round((total_load / rider.bag_max_weight_kg) * 100, 1)
-        route_dist = round(solve_res.distance_km, 2)
+        route_dist = real_road_dist_km if real_road_dist_km > 0 else round(solve_res.distance_km, 2)
         route_cost_inr = round(route_dist * rider.cost_per_km_inr, 2)
 
         total_fleet_dist_km += route_dist
@@ -593,7 +597,8 @@ def dispatch_fleet(req: DispatchRequest):
             "bag_utilization_percent": min(100.0, bag_percent),
             "orders_count": len(ordered_orders),
             "orders": ordered_orders,
-            "route_latlngs": ordered_latlngs,
+            "route_latlngs": road_coords,
+            "stop_waypoint_indices": stop_indices,
             "route_distance_km": route_dist,
             "estimated_trip_min": round(elapsed_min, 1),
             "fuel_cost_inr": route_cost_inr,

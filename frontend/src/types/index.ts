@@ -171,6 +171,7 @@ export interface RiderDispatchPlan {
   orders_count: number;
   orders: DispatchedOrderInfo[];
   route_latlngs: [number, number][];
+  stop_waypoint_indices?: number[];
   route_distance_km: number;
   estimated_trip_min: number;
   fuel_cost_inr: number;
