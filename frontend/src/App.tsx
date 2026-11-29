@@ -7,6 +7,7 @@ import { QuickCommerceDispatchPage } from './pages/QuickCommerceDispatchPage';
 import { AlgorithmLabPage } from './pages/AlgorithmLabPage';
 import { BenchmarkPage } from './pages/BenchmarkPage';
 import { DocumentationPage } from './pages/DocumentationPage';
+import { ModelComparisonPage } from './pages/ModelComparisonPage';
 
 export function App() {
   const [locations, setLocations] = useState<Location[]>([]);
@@ -27,6 +28,9 @@ export function App() {
             {/* Flagship: 10-Minute Blinkit Quick Commerce Fleet Dispatch */}
             <Route path="/" element={<QuickCommerceDispatchPage />} />
             <Route path="/dispatch" element={<Navigate to="/" replace />} />
+
+            {/* Model Comparison — SmartRoute vs. Blinkit Animated Battle */}
+            <Route path="/compare" element={<ModelComparisonPage />} />
 
             {/* DAA Algorithm Lab & State Space Pruning */}
             <Route path="/lab" element={<AlgorithmLabPage locations={locations} />} />

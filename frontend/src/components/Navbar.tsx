@@ -6,6 +6,7 @@ import {
   Activity,
   GraduationCap,
   Zap,
+  Scale,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -13,6 +14,7 @@ export const Navbar: React.FC = () => {
 
   const navItems = [
     { path: '/', label: '🛵 Blinkit Fleet Dispatch', icon: Bike },
+    { path: '/compare', label: '⚔️ Model Comparison', icon: Scale },
     { path: '/lab', label: '🔬 DAA Algorithm Lab', icon: Cpu },
     { path: '/benchmark', label: '📊 Benchmark Suite', icon: Activity },
     { path: '/viva', label: '🎓 Viva Defense & Guide', icon: GraduationCap },
