@@ -5,12 +5,22 @@ import time
 from typing import List, Optional
 from app.algorithms.base import RouteResult
 
-CPP_SOLVER_PATH = os.path.join(
-    os.path.dirname(__file__), "cpp", "solver.exe"
-)
+CPP_DIR = os.path.join(os.path.dirname(__file__), "cpp")
+CPP_SOLVER_PATH = os.path.join(CPP_DIR, "solver.exe" if os.name == "nt" else "solver")
 
 def is_cpp_solver_available() -> bool:
-    return os.path.isfile(CPP_SOLVER_PATH) and os.access(CPP_SOLVER_PATH, os.X_OK)
+    if os.path.isfile(CPP_SOLVER_PATH) and os.access(CPP_SOLVER_PATH, os.X_OK):
+        return True
+    # Auto-compile if g++ is present on system
+    cpp_src = os.path.join(CPP_DIR, "solver.cpp")
+    if os.path.isfile(cpp_src):
+        try:
+            res = subprocess.run(["g++", "-O3", "-std=c++11", cpp_src, "-o", CPP_SOLVER_PATH], capture_output=True)
+            if res.returncode == 0 and os.path.isfile(CPP_SOLVER_PATH):
+                return True
+        except Exception:
+            pass
+    return False
 
 def solve_with_cpp(
     algorithm_name: str,

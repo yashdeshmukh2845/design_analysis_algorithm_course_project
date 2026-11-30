@@ -1,156 +1,209 @@
-# Smart Delivery Optimization System (SmartRoute)
-## An Adaptive Algorithmic Framework for Intelligent Delivery Route Planning
+# QuickRoute: 10-Minute Quick-Commerce Fleet Dispatch Simulator
+### Academic Course Project — CS3101: Design & Analysis of Algorithms (DAA)
 
-**SmartRoute** is a complete, production-quality academic Design and Analysis of Algorithms (DAA) project. It demonstrates how classical exact and heuristic algorithms solve delivery-route optimization problems, compares their real-world performance, and adaptively recommends an appropriate algorithm based on problem size and operational constraints.
+[![C++11](https://img.shields.io/badge/Language-C%2B%2B11-00599C?logo=c%2B%2B)](https://isocpp.org/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?logo=react)](https://vitejs.dev/)
+[![Leaflet](https://img.shields.io/badge/Maps-OpenStreetMap%20%2B%20Leaflet-199900?logo=leaflet)](https://leafletjs.com/)
+[![OSRM](https://img.shields.io/badge/Routing-OSRM%20Road%20Engine-4285F4)](https://project-osrm.org/)
 
----
+**QuickRoute** is an algorithmic platform modeling a real-world **10-minute quick-commerce delivery system** (inspired by Blinkit/Zepto). It solves the NP-Hard **Multi-Depot Capacitated Vehicle Routing Problem with Time Windows (MD-CVRPTW)** across real Pune dark stores, delivery partners, and customer orders.
 
-## Key Features
-
-1. **5 Fully Implemented Core DAA Algorithms:**
-   - **Brute Force Permutation TSP** ($O(N!)$)
-   - **Held-Karp Bitmask Dynamic Programming** ($O(N^2 2^N)$)
-   - **Branch & Bound with Lower Bounds & Pruning** ($O(N!)$ worst case)
-   - **Greedy / Nearest Neighbor Heuristic** ($O(N^2)$)
-   - **Nearest Neighbor + 2-opt Local Search Improvement** ($O(N^2)$ per iteration)
-
-2. **Adaptive Algorithm Selection Engine:**
-   - Dynamically analyzes problem size ($N$), vehicle fleet count, time windows, capacity limits, and required optimality.
-   - Outputs recommended algorithm, expected time/space complexity, confidence score, and detailed academic reasoning.
-
-3. **Dual-Mode Interactive Visualization Laboratory:**
-   - **Mode A: Algorithm Lab Graph Canvas (SVG/Canvas)**: Visualizes state space exploration, bitmask DP state table filling, search tree expansion, lower bounds, branch pruning (`✕ PRUNED`), candidate node selection, and 2-opt edge swaps.
-   - **Mode B: Real Geographic Delivery Map (Leaflet)**: Leaflet map with depot and numbered markers, polyline paths, and animated vehicle delivery truck (🚚) simulation with live ETA and status checkmarks.
-
-4. **Algorithm Benchmarking Lab:**
-   - Automated benchmark suite across variable dataset sizes ($N \in [4..25]$).
-   - Measures real execution time (in seconds/ms), memory usage (in KB), search space nodes explored vs pruned, and plots empirical vs theoretical complexity curves ($O(N!)$ vs $O(N^2 2^N)$ vs $O(N^2)$).
-
-5. **Multi-Objective Route Optimization Model:**
-   - Configurable weight sliders: $\alpha$ Distance (40%), $\beta$ Time (30%), $\gamma$ Traffic (15%), $\delta font$ Priority & Late Penalty (15%).
-   - Traffic simulation levels (LOW 1.0x, MODERATE 1.3x, HIGH 1.6x, SEVERE 2.0x).
-   - Time window arrival/waiting/late penalty calculation.
-   - Multi-vehicle capacity-constrained Vehicle Routing Problem (VRP) heuristic.
-
-6. **Academic Viva Study Guide & Report Generator:**
-   - Complete documentation for all 5 algorithms: pseudocode, complexities, trade-offs, and professor viva Q&A.
-   - 1-click printable academic project report with PDF/CSV export.
+The algorithmic core is implemented in **pure, native C++11 (`solver.cpp`)** compiled via `g++ -O3`, integrated seamlessly into a high-performance **FastAPI** backend and an interactive **React + Vite + Leaflet** visualization layer.
 
 ---
 
-## Project Structure
+## 📑 Syllabus Mapping (Course: CS3101 — DAA)
+
+This project directly implements and satisfies **Course Project Topic #5**:
+> *"Different exact and approximation algorithms for Travelling-Sales-Person Problem"*
+
+| Syllabus Unit | Concept Implemented | Exact Project Mapping & Code File |
+| :--- | :--- | :--- |
+| **Unit I: Asymptotic Analysis** | Big-$\mathcal{O}$ Time & Space Complexity | Runtime measurement, node exploration counts, empirical benchmark curves. |
+| **Unit III: Dynamic Programming** | Exact TSP Solution via Bitmasks | **Held-Karp Bitmask DP** ($\mathcal{O}(N^2 \cdot 2^N)$) implemented in `solver.cpp` (`solveHeldKarp`). |
+| **Unit IV: Greedy Strategy** | Greedy Heuristic & Knapsack | **Greedy Nearest Neighbor** ($\mathcal{O}(N^2)$) + **Greedy Bin-Packing** for rider bag weight/order limits. |
+| **Unit VI: NP-Hardness & Heuristics** | Polynomial-Time Local Search | **Multi-Objective 2-Opt Local Search** ($\mathcal{O}(K \cdot N^2)$) untangling overlapping road paths in `solver.cpp`. |
+
+---
+
+## ⚡ 3-Stage Algorithmic Dispatch Pipeline
+
+In quick-commerce logistics, solving the multi-depot fleet dispatch in real time is computationally intractable ($\mathcal{NP}$-Hard). QuickRoute decomposes this into a 3-stage pipeline:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   STAGE 1: Spatial Graph Partitioning                  │
+│       Partitions each customer order to the nearest Dark Store hub     │
+│             using minimum Haversine geodesic distance.                │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+┌───────────────────────────────────▼────────────────────────────────────┐
+│              STAGE 2: Greedy Knapsack / Bin-Packing Allocation         │
+│  • Orders sorted by urgency: VIP 10-Min SLA first, then arrival deadline│
+│  • Enforces rider capacity limits: Total weight <= 15-20 kg             │
+│  • Enforces bag volume limits: Total orders <= 4-6 orders per rider     │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+┌───────────────────────────────────▼────────────────────────────────────┐
+│         STAGE 3: Native C++ Multi-Objective 2-Opt Route Optimization   │
+│  • Computes Multi-Objective Cost Tensor: Distance + Traffic + Weather  │
+│  • Phase A: Builds initial route via Greedy Nearest Neighbor O(N²)     │
+│  • Phase B: Iterative 2-Opt edge swaps O(K · N²) in native C++        │
+│  • Output: Sub-millisecond optimal delivery drop sequence              │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+┌───────────────────────────────────▼────────────────────────────────────┐
+│              STAGE 4: Physical Road Network Snapping (OSRM)            │
+│  • Snaps optimal sequence to actual Pune streets via OpenStreetMap     │
+│  • Over 2,700 real GPS road coordinates (FC Rd, Senapati Bapat, Baner) │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🎯 Key Presentation Modules
+
+The UI is streamlined into two dedicated presentation tabs:
+
+### 1. ⚔️ Model Comparison (`/compare`)
+Side-by-side animated race comparing **SmartRoute (NN + 2-Opt)** against **Blinkit Baseline (Greedy NN)** under real-world delivery constraints:
+- **🚦 Traffic Congestion**: `Low (1.0x)`, `Moderate (1.3x)`, `Rush Hour (1.6x)`, `Gridlock (2.0x)`.
+- **🌧️ Weather Delay**: `Clear (1.0x)`, `Rain (+35% delay)`, `Storm (+70% delay)`.
+- **🎒 Grocery Payload Resistance**: Heavier orders ($5\text{kg+}$) penalize long detours.
+- **⚡ 10-Min VIP Customer SLAs**: Applies a $28\%$ priority discount ($0.72\times$), attracting earlier visits.
+- **Visuals**: Dual HTML5 canvases showing real-time edge untangling, step-by-step 2-opt swaps, and trade-off comparison metrics.
+
+### 2. 🛵 Blinkit Fleet Dispatch (`/`)
+Live geographic dispatch simulator across Pune Dark Stores (**Shivajinagar**, **Baner**, **Kothrud**):
+- **Real Pune Street Geometry**: Riders navigate actual Pune road curves (via OSRM) instead of straight lines through buildings.
+- **Minimalist & Elegant Map Markers**:
+  - **🏬 Dark Store Hub**: Compact 28px dark slate badge with amber warehouse icon and store code.
+  - **📍 Delivery Stations**: 22px circular pins (`10m VIP`, `20m Standard`, `✓ Delivered`, `⚡ En Route`).
+  - **🛵 Real-Time Riders**: 32px precision GPS navigation cursors that smoothly rotate with road bearings.
+- **Interactive Scrubber & HUD**: Drag the timeline slider ($0\%$ to $100\%$), toggle speed ($0.5\times, 1\times, 2\times, 4\times$), and monitor the 10-minute countdown clock and fleet distance.
+
+---
+
+## 🛠️ Technology Stack & Architecture
+
+- **Algorithmic Core**: C++11 (`g++ -O3`), STL `std::vector`, bitmasks, fast I/O.
+- **Backend API**: Python 3.10+, FastAPI, Uvicorn, Pydantic v2.
+- **Frontend App**: React 18, TypeScript, Vite, Tailwind CSS.
+- **Geographic Mapping**: Leaflet, React-Leaflet, OpenStreetMap, OSRM.
+
+---
+
+## 🚀 How to Run the Project
+
+### Prerequisites
+- Python 3.9+ installed
+- Node.js 18+ and npm installed
+- MinGW GCC (`g++`) installed (optional, precompiled binary included)
+
+---
+
+### Step 1: Start the Backend (Terminal 1)
+
+```powershell
+cd backend
+
+# If using a virtual environment:
+# .\venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+python run_backend.py
+```
+*Backend runs on: **`http://localhost:8000`** (Swagger API Docs: `http://localhost:8000/docs`)*
+
+---
+
+### Step 2: Start the Frontend (Terminal 2)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+*Frontend runs on: **`http://localhost:5173`** (or `http://localhost:5174`)*
+
+---
+
+### Step 3: Standalone C++ Engine Viva Verification (Terminal 3)
+
+To demonstrate the compiled C++ solver running independently in front of your examiner:
+
+```powershell
+cd backend/app/algorithms/cpp
+
+# Compile (takes ~1 second):
+g++ -O3 -std=c++11 solver.cpp -o solver.exe
+
+# Execute with demo multi-objective cost matrix:
+'{"algorithm": "Multi-Objective NN + 2-Opt", "cost_matrix": [[0, 2.5, 3.1], [2.5, 0, 1.8], [3.1, 1.8, 0]], "return_to_depot": true}' | .\solver.exe
+```
+
+**Output:**
+```json
+{
+  "algorithm": "Multi-Objective NN + 2-Opt",
+  "complexity": "O(N^2 + K*N^2) Multi-Objective Local Search",
+  "cost": 7.400,
+  "distance_km": 7.400,
+  "travel_time_min": 7.400,
+  "nodes_explored": 4,
+  "nodes_pruned": 0,
+  "execution_time_ms": 0.000,
+  "is_optimal": false,
+  "route": [0, 1, 2, 0]
+}
+```
+
+---
+
+## 📂 Repository File Structure
 
 ```
 d:/Yash/DAA_CP/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                  # FastAPI entry point & CORS
-│   │   ├── database.py              # SQLite & SQLAlchemy configuration
-│   │   ├── models.py                # Pydantic schemas & SQLAlchemy DB tables
 │   │   ├── algorithms/
-│   │   │   ├── base.py              # Base TSP algorithm & TraceEvent schemas
-│   │   │   ├── brute_force.py       # Brute Force O(N!) solver & trace
-│   │   │   ├── dynamic_programming.py # Held-Karp Bitmask DP O(N² 2ᴺ) & trace
-│   │   │   ├── branch_and_bound.py  # Branch & Bound solver with lower bounds & pruning
-│   │   │   ├── greedy.py            # Nearest Neighbor O(N²) heuristic
-│   │   │   ├── two_opt.py           # NN + 2-opt local search heuristic
-│   │   │   ├── multi_vehicle.py     # Multi-vehicle VRP capacity heuristic
-│   │   │   └── algorithm_selector.py# Adaptive selection engine & explainability
+│   │   │   ├── cpp/
+│   │   │   │   ├── solver.cpp        # Pure C++ DAA Core (NN, 2-Opt, Held-Karp DP)
+│   │   │   │   └── solver.exe        # Precompiled native Windows binary
+│   │   │   ├── cpp_bridge.py         # Subprocess standard I/O communication bridge
+│   │   │   ├── two_opt.py            # Python 2-Opt wrapper calling C++
+│   │   │   └── base.py               # RouteResult schemas
+│   │   ├── api/
+│   │   │   └── quick_commerce.py     # 3-Stage Quick Commerce dispatch engine
 │   │   ├── services/
-│   │   │   ├── distance_matrix.py   # Haversine distance & traffic time model
-│   │   │   ├── multi_objective.py   # Weighted multi-objective cost & constraints
-│   │   │   ├── benchmark_engine.py  # Automated benchmark suite & timing metrics
-│   │   │   ├── ml_predictor.py      # Experimental Scikit-Learn DecisionTree classifier
-│   │   │   └── pdf_generator.py     # Report generator payload builder
-│   │   └── api/
-│   │       ├── problems.py          # Problems & preset demo loader endpoints
-│   │       ├── optimize.py          # Single, Compare, Analyze, VRP endpoints
-│   │       ├── benchmark.py         # Benchmark suite endpoints
-│   │       ├── datasets.py          # Dataset generator & CSV import/export
-│   │       └── reports.py           # Report generation endpoint
-│   ├── tests/
-│   │   ├── test_algorithms.py      # PyTest algorithm correctness suite
-│   │   └── run_tests.py            # Standalone test runner script
+│   │   │   ├── road_router.py        # OSRM turn-by-turn road geometry service
+│   │   │   └── road_cache.json       # Pre-cached Pune road network coordinates
+│   │   └── main.py                   # FastAPI server entry point
 │   ├── requirements.txt
-│   └── run_backend.py              # Python server launcher
+│   └── run_backend.py                # Server launcher script
 │
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── Navbar.tsx           # Navigation header
-    │   │   ├── NodeGraphCanvas.tsx  # SVG state space exploration visualizer
-    │   │   ├── LeafletMap.tsx       # Leaflet map component
-    │   │   ├── RouteAnimator.tsx    # Vehicle delivery route simulation player
-    │   │   ├── VisualizationControls.tsx # Play/Pause/Step/Speed scrubber controls
-    │   │   ├── AlgorithmStatusPanel.tsx  # Live metrics HUD & educational explanation
-    │   │   ├── AlgorithmSelectorCard.tsx # Adaptive selector recommendation card
-    │   │   ├── MultiObjectiveSliders.tsx # Sliders for α, β, γ, δ weights
-    │   │   └── ComparisonTable.tsx  # Side-by-side performance grid
-    │   ├── pages/
-    │   │   ├── DashboardPage.tsx
-    │   │   ├── ProblemBuilderPage.tsx
-    │   │   ├── OptimizerPage.tsx
-    │   │   ├── AlgorithmLabPage.tsx
-    │   │   ├── ComparisonPage.tsx
-    │   │   ├── BenchmarkPage.tsx
-    │   │   ├── VisualizationPage.tsx
-    │   │   ├── DatasetManagerPage.tsx
-    │   │   ├── ReportsPage.tsx
-    │   │   └── DocumentationPage.tsx
-    │   ├── services/
-    │   │   └── api.ts              # Axios backend API client
-    │   ├── types/
-    │   │   └── index.ts            # TypeScript interfaces
-    │   ├── App.tsx                 # Main layout & router
-    │   └── index.css               # Dark engineering theme & glowing SVG styles
-    ├── package.json
-    ├── tailwind.config.js
-    └── vite.config.ts
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Navbar.tsx            # Streamlined 2-tab navigation bar
+│   │   │   └── QuickCommerceMap.tsx  # Leaflet simulator with real-road animation
+│   │   ├── pages/
+│   │   │   ├── ModelComparisonPage.tsx # SmartRoute vs. Blinkit algorithm battle
+│   │   │   └── QuickCommerceDispatchPage.tsx # Fleet dispatch simulator page
+│   │   ├── types/
+│   │   │   └── index.ts              # TypeScript definitions
+│   │   ├── App.tsx                   # Routing configuration
+│   │   └── index.css                 # Custom animation keyframes & Leaflet CSS
+│   ├── package.json
+│   └── vite.config.ts
+│
+└── README.md
 ```
 
 ---
 
-## Installation & Setup Instructions
-
-### Prerequisites
-- **Python 3.10+**
-- **Node.js v18+ & npm**
-
-### 1. Run Backend Server
-```bash
-cd backend
-python -m pip install -r requirements.txt
-python run_backend.py
-```
-Backend will start at: `http://localhost:8000` (API documentation at `http://localhost:8000/docs`).
-
-### 2. Run Backend Algorithm Tests
-To run the automated correctness test verifying that Brute Force, DP Held-Karp, and Branch & Bound produce identical optimal distances on small datasets:
-```bash
-python backend/tests/run_tests.py
-```
-
-### 3. Run Frontend Web Application
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Frontend development server will open at: `http://localhost:5173`.
-
----
-
-## Core Algorithm Complexity Summary
-
-| Algorithm | Time Complexity | Space Complexity | Guaranteed Optimal | Primary Use Case |
-| :--- | :--- | :--- | :--- | :--- |
-| **Brute Force** | $O(N!)$ | $O(N)$ | Yes | Small datasets ($N \le 8$) |
-| **Dynamic Programming (Held-Karp)** | $O(N^2 \cdot 2^N)$ | $O(N \cdot 2^N)$ | Yes | Medium datasets ($N \le 16$) |
-| **Branch & Bound** | $O(N!)$ worst case | $O(N^2)$ | Yes | Medium datasets requiring pruning ($N \le 18$) |
-| **Greedy (Nearest Neighbor)** | $O(N^2)$ | $O(N)$ | No | Ultra-fast baseline heuristic |
-| **Nearest Neighbor + 2-opt** | $O(N^2)$ per iteration | $O(N)$ | No | Large scale datasets ($N > 20$) |
-
----
-
-## License & Academic Attribution
-Built for Design and Analysis of Algorithms (DAA) Course Project demonstration.
+## 👥 Contributors & Academic Viva Credits
+- **Course**: CS3101 — Design and Analysis of Algorithms
+- **Project Topic**: Different Exact and Approximation Algorithms for TSP
+- **Platform**: QuickRoute (Blinkit Fleet Dispatch & Multi-Objective Route Optimization)
